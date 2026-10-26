@@ -1,0 +1,232 @@
+/* Dungeon Delve — dark dungeon table with parchment cards */
+
+:root {
+  --bg: #15111d;
+  --bg2: #221a2e;
+  --panel: #2a2138;
+  --line: #43365a;
+  --text: #efe7da;
+  --muted: #b3a7c2;
+  --gold: #e3b341;
+  --accent: #8fd18a;
+  --danger: #ff7b7b;
+  --paper: #f3e6c8;
+  --ink: #2b2118;
+
+  --great: #2f7fc1;
+  --low: #3f9a4a;
+  --mid: #c27a1e;
+  --high: #b8423a;
+
+  --card-w: 82px;
+  --card-h: 114px;
+  --mini-w: 38px;
+  --mini-h: 52px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, var(--bg2), var(--bg) 70%) fixed;
+  color: var(--text);
+  font-family: Georgia, 'Palatino Linotype', serif;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 8px 14px;
+  background: var(--panel);
+  color: var(--text);
+}
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { background: var(--gold); color: #2a1c05; border-color: #a77d1d; font-weight: bold; }
+button.primary:hover { filter: brightness(1.08); }
+button.secondary:hover { border-color: var(--gold); }
+button.big { padding: 12px 22px; font-size: 1.1rem; }
+button.link { background: none; border: none; color: var(--muted); text-decoration: underline; padding: 4px 6px; }
+button.icon-btn { padding: 6px 10px; }
+button.tiny { font-size: 0.75rem; padding: 3px 8px; margin-top: 4px; }
+button.small-btn { padding: 5px 10px; font-size: 0.9rem; margin-top: 6px; }
+
+input, select {
+  font: inherit; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--text);
+}
+
+.hidden { display: none !important; }
+.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+.small { color: var(--muted); font-size: 0.9rem; }
+.error, .message { color: var(--danger); }
+.message { text-align: center; margin: 6px 16px; }
+
+/* ---------- Setup and lobby ---------- */
+
+.setup { max-width: 520px; margin: 0 auto; padding: 28px 16px; text-align: center; }
+.logo { font-size: 3rem; margin: 0; color: var(--gold); text-shadow: 0 0 20px rgba(196, 56, 44, 0.45); }
+.logo.small { font-size: 2rem; }
+.tagline { color: var(--muted); }
+
+.tabs { display: flex; gap: 6px; margin: 18px 0 10px; }
+.tab { flex: 1; }
+.tab.on { border-color: var(--gold); background: var(--bg2); box-shadow: inset 0 -3px 0 var(--gold); }
+
+.seats { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 8px; }
+.seat { display: flex; gap: 8px; }
+.seat input { flex: 1; min-width: 0; }
+.lobby-seat { justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; min-height: 42px; }
+.seat-name { text-align: left; }
+.you { color: var(--muted); font-size: 0.9em; }
+.toggle { width: 130px; }
+.toggle.bot { color: var(--muted); }
+
+.options { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; align-items: center; margin: 14px 0 4px; }
+.options label { display: flex; gap: 6px; align-items: center; }
+.options .check { flex-basis: 100%; max-width: 380px; font-size: 0.9rem; color: var(--muted); margin: 0; text-align: left; }
+.check { display: block; margin: 14px 0; }
+.setup .primary.big { margin-top: 8px; }
+.setup .link { display: block; margin: 12px auto; }
+
+.field { display: flex; flex-direction: column; gap: 6px; text-align: left; margin: 14px 0; }
+.field label { color: var(--muted); font-size: 0.9rem; }
+.divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.9rem; margin: 22px 0 12px; }
+.divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.join-row { display: flex; gap: 8px; justify-content: center; }
+.join-row input { width: 130px; text-align: center; font-size: 1.4rem; letter-spacing: 0.3em; text-transform: uppercase; }
+
+.room-code-label { color: var(--muted); margin-top: 14px; }
+.room-code { font-size: 3.2rem; font-weight: bold; letter-spacing: 0.25em; color: var(--gold); margin: 2px 0 4px; padding-left: 0.25em; }
+
+/* ---------- Table ---------- */
+
+.table { max-width: 1100px; margin: 0 auto; padding: 0 16px 24px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.top-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.opponents { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0; }
+.mini { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: center; }
+.mini.active { border-color: var(--gold); box-shadow: 0 0 12px rgba(227, 179, 65, 0.4); }
+.mini-head { white-space: nowrap; margin-bottom: 6px; }
+.mini-stats { display: flex; justify-content: center; gap: 10px; font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+
+.status { text-align: center; font-size: 1.15rem; margin: 8px 0 2px; }
+.last-turns { color: var(--gold); font-size: 0.95rem; margin-top: 4px; }
+.last-move { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 4px; }
+
+.piles { display: flex; gap: 22px; justify-content: center; align-items: flex-start; padding: 12px; margin: 8px 0; }
+.pile { display: flex; flex-direction: column; align-items: center; }
+.pile-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+.pile.drawn { animation: drop 0.25s ease-out; }
+.in-hand { box-shadow: 0 0 0 3px var(--gold), 0 6px 16px rgba(0, 0, 0, 0.6); }
+@keyframes drop { from { transform: translateY(-14px); opacity: 0; } }
+
+.hint { max-width: 560px; margin: 6px auto; text-align: center; background: rgba(227, 179, 65, 0.12); border-radius: 10px; padding: 8px 12px; }
+
+.mine { margin: 14px auto 0; padding: 12px; border-radius: 18px; background: rgba(0, 0, 0, 0.22); border: 1px dashed var(--line); max-width: 420px; }
+.mine.active { border: 1px solid var(--gold); }
+.dungeon-label { text-align: center; color: var(--muted); margin-bottom: 10px; }
+
+.dungeon { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; }
+.dungeon.big { gap: 10px; }
+.dungeon.small { gap: 4px; }
+
+/* ---------- Cards ---------- */
+
+.card {
+  position: relative;
+  width: var(--card-w); height: var(--card-h);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--band, #777);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.card .val { position: absolute; font-weight: bold; font-size: 1.15rem; color: var(--band); line-height: 1; }
+.card .val.tl { top: 5px; left: 6px; }
+.card .val.br { bottom: 5px; right: 6px; transform: rotate(180deg); }
+.card .icon { font-size: 2.2rem; }
+.card .title { font-size: 0.68rem; font-weight: bold; text-align: center; padding: 0 4px; margin-top: 4px; }
+.card .art-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card .art-img ~ .icon, .card .art-img ~ .title { visibility: hidden; }
+
+.v-great { --band: var(--great); background: linear-gradient(160deg, #e3f0fb, #b5d3ee); }
+.v-low   { --band: var(--low); }
+.v-mid   { --band: var(--mid); }
+.v-high  { --band: var(--high); background: #f6d9c9; }
+.t-nat20 { --band: #b8860b; background: linear-gradient(160deg, #fffbe8, #f6dc84); }
+
+.card.back {
+  --band: #5a3d22;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 18px),
+    linear-gradient(160deg, #7a5230, #4a3019);
+  color: #f3e6c8;
+}
+.card.empty { background: none; border: 2px dashed var(--line); box-shadow: none; }
+
+.card.clickable { cursor: pointer; }
+.card.clickable:hover, .card.clickable:focus { transform: translateY(-6px); outline: none; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.6), 0 0 0 3px var(--gold); }
+.card.matched { box-shadow: 0 0 0 3px var(--accent), 0 0 14px rgba(143, 209, 138, 0.7); }
+.card.just { animation: flip 0.35s ease-out; }
+@keyframes flip { from { transform: rotateY(90deg); } }
+
+.dungeon.small .card { width: var(--mini-w); height: var(--mini-h); border-width: 2px; border-radius: 6px; }
+.dungeon.small .card .icon { font-size: 1.05rem; margin-top: 8px; }
+.dungeon.small .card .title, .dungeon.small .card .val.br { display: none; }
+.dungeon.small .card .val { font-size: 0.8rem; top: 2px; left: 3px; }
+.dungeon.small .card.back .icon { margin-top: 0; font-size: 0.9rem; }
+
+/* ---------- Results ---------- */
+
+.result-box { text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 10px auto; max-width: 600px; }
+.result-box h2 { color: var(--gold); margin-top: 0; }
+.scores { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+.scores th, .scores td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.scores th { color: var(--muted); font-weight: normal; font-size: 0.85rem; }
+.scores tr.best .pts { color: var(--accent); font-weight: bold; }
+.scores .notes { font-size: 0.8rem; color: var(--muted); text-align: left; }
+
+/* ---------- Overlays ---------- */
+
+#overlay {
+  position: fixed; inset: 0; z-index: 10;
+  background: rgba(10, 6, 16, 0.85);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; overflow-y: auto;
+}
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+  padding: 20px; max-width: 760px; width: 100%; text-align: center;
+  max-height: 100%; overflow-y: auto;
+}
+.panel h2 { margin-top: 0; color: var(--gold); }
+.pass { padding: 20px 0; }
+.pass-icon { font-size: 3rem; }
+.spin { display: inline-block; animation: spin 1.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.rules { text-align: left; line-height: 1.45; }
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 600px) {
+  :root { --card-w: 66px; --card-h: 92px; --mini-w: 30px; --mini-h: 42px; }
+  .card .icon { font-size: 1.7rem; }
+  .card .title { font-size: 0.58rem; }
+  .card .val.br { display: none; }
+  .dungeon.small .card .icon { font-size: 0.85rem; }
+  .mini { padding: 6px; }
+  .piles { gap: 14px; }
+  .logo { font-size: 2.3rem; }
+  .toggle { width: 110px; }
+  .room-code { font-size: 2.6rem; }
+  .scores th, .scores td { padding: 4px; font-size: 0.85rem; }
+}
