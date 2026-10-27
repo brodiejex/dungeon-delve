@@ -123,6 +123,7 @@
         ${tab === 'local' ? localSetupHtml() : onlineSetupHtml()}
         ${error ? `<p class="error">${esc(error)}</p>` : ''}
         <button class="link" data-do="rules">How to play</button>
+        <a class="home-link" href="https://brodiegames.netlify.app/">🌙 Back to Game Night</a>
       </div>`;
   }
 
