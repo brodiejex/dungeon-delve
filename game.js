@@ -13,7 +13,7 @@
   const BOT_DELAY = 800;
 
   // Put image paths here when card art is ready, e.g. dragon: 'art/dragon.png'.
-  // Keys: '1' to '12', potion, nat20, back.
+  // Keys: '1' to '12', potion, bless, nat20, back.
   const CARD_ART = {};
 
   const BOT_NAMES = ['Grimbold', 'Elowen', 'Thrak', 'Seraphine', 'Pip', 'Morwen', 'Bramble'];
@@ -59,7 +59,7 @@
   function cardHtml(card, { extraClass = '', attrs = '' } = {}) {
     const key = card.type === 'number' ? String(card.value) : card.type;
     const art = CARD_ART[key] ? `<img class="art-img" src="${esc(CARD_ART[key])}" alt="">` : '';
-    const icon = card.type === 'potion' ? '🧪' : card.type === 'nat20' ? '🎲' : GG.MONSTERS[card.value].icon;
+    const icon = card.type === 'potion' ? '🧪' : card.type === 'bless' ? '✨' : card.type === 'nat20' ? '🎲' : GG.MONSTERS[card.value].icon;
     const band = card.value <= 0 ? 'great' : card.value <= 4 ? 'low' : card.value <= 8 ? 'mid' : 'high';
     return `<div class="card face v-${band} t-${card.type} ${extraClass}" ${attrs} title="${esc(GG.cardLabel(card))}">
       ${art}
@@ -95,6 +95,7 @@
           <select data-opt="dungeonSize">
             <option value="6" ${sel(6, options.dungeonSize)}>6 cards (2 rows)</option>
             <option value="9" ${sel(9, options.dungeonSize)}>9 cards (3 rows)</option>
+            <option value="12" ${sel(12, options.dungeonSize)}>12 cards (3 rows of 4)</option>
           </select>
         </label>
         <label>Floors
@@ -545,10 +546,11 @@
     const dungeon = view.dungeons[i];
     const matchedCols = GG.showingScore(dungeon).matched;
     const last = view.lastMove && view.lastMove.player === i ? view.lastMove.index : null;
-    return `<div class="dungeon ${big ? 'big' : 'small'}">
+    const cols = GG.colsOf(dungeon.length);
+    return `<div class="dungeon ${big ? 'big' : 'small'}" style="grid-template-columns: repeat(${cols}, auto)">
       ${dungeon.map((cell, idx) => {
         const cls = [
-          matchedCols.includes(idx % GG.COLS) ? 'matched' : '',
+          matchedCols.includes(idx % cols) ? 'matched' : '',
           idx === last ? 'just' : '',
           clickable.includes(idx) ? 'clickable' : '',
         ].join(' ');
@@ -586,7 +588,7 @@
             }).join('')}
           </tbody>
         </table>
-        ${teaching ? `<p class="small">💡 Your floor score is the total of your cards. A column of the same monster is slain and scores 0 (but Natural 20s keep their −2 each).${view.options.riskyFinish ? ' Risky finish: whoever opens every door first must have the lowest score, or their points double.' : ''} Lowest total after ${view.options.floors} floor${view.options.floors > 1 ? 's' : ''} wins.</p>` : ''}
+        ${teaching ? `<p class="small">💡 Your floor score is the total of your cards. A column of the same monster is slain and scores 0 (but Blessings and Natural 20s keep their minus points).${view.options.riskyFinish ? ' Risky finish: whoever opens every door first must have the lowest score, or their points double.' : ''} Lowest total after ${view.options.floors} floor${view.options.floors > 1 ? 's' : ''} wins.</p>` : ''}
         ${leader
           ? (done
             ? `<div class="row"><button class="primary big" data-do="playAgain">Play again</button>
@@ -605,8 +607,8 @@
       <h2>How to play Dungeon Delve</h2>
       <div class="rules">
         <p><b>Goal:</b> face the <b>least danger</b>. Lowest score after all the floors (rounds) wins.</p>
-        <p><b>Your dungeon:</b> each floor you get 6 face-down cards in 2 rows of 3 (or 9 in 3 rows).
-          Each one is a closed 🚪 door. Nobody knows what's behind it, not even you. To start, open 2 doors (3 in a 9-card dungeon).</p>
+        <p><b>Your dungeon:</b> each floor you get 6 face-down cards in 2 rows of 3 (or 9 in 3 rows of 3, or 12 in 3 rows of 4).
+          Each one is a closed 🚪 door. Nobody knows what's behind it, not even you. To start, open 2 doors (3 in a 9- or 12-card dungeon).</p>
         <p><b>On your turn</b>, either:</p>
         <ul>
           <li>take the top card of the <b>discard pile</b> and swap it with any card in your dungeon, or</li>
@@ -618,9 +620,10 @@
         <p><b>Monsters</b> are worth their danger, 1 to 12:
           🐀1 Giant Rat · 🦎2 Kobold · 👺3 Goblin · 💀4 Skeleton · 🧟5 Zombie · 🐺6 Gnoll ·
           👹7 Orc · 🕷️8 Giant Spider · 🧌9 Troll · 👻10 Wraith · 👁️11 Beholder · 🐉12 Dragon.
-          A 🧪 <b>Healing Potion</b> is worth 0 and a 🎲 <b>Natural 20</b> is worth −2.</p>
+          A 🧪 <b>Healing Potion</b> is worth 0, a ✨ <b>Blessing</b> is worth −1 and a 🎲 <b>Natural 20</b> is worth −2.</p>
+        <p><b>The deck</b> has 150 cards: ten of each monster, fifteen Healing Potions, ten Blessings and five Natural 20s.</p>
         <p><b>Slaying monsters:</b> a column of the same monster is slain and scores <b>0</b>.
-          (Natural 20s are the exception: they keep their −2 each.)</p>
+          (Blessings and Natural 20s are the exception: they keep their minus points.)</p>
         <p><b>Risky finish</b> (optional): if the player who opens every door first doesn't have the lowest score that floor, their points double.</p>
       </div>
       <button class="primary" data-do="closeRules">Close</button>`);

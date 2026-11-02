@@ -18,19 +18,25 @@
   }
 
   // Short ways to make cards for tests.
-  const c = (value) => ({ id: `t${value}-${Math.random()}`, type: value === 0 ? 'potion' : value === -2 ? 'nat20' : 'number', value });
+  const c = (value) => ({ id: `t${value}-${Math.random()}`, type: value === 0 ? 'potion' : value === -1 ? 'bless' : value === -2 ? 'nat20' : 'number', value });
   const dungeon = (...values) => values.map(c);
   const twoPlayers = (extra = {}) => GG.createGame({ players: [{ name: 'A' }, { name: 'B' }], ...extra });
   const peekAll = (g) => g.players.forEach((_, p) => { while (g.peeksLeft[p] > 0) GG.act(g, p, { type: 'peek', index: GG.faceDown(g.dungeons[p])[0] }); });
 
-  test('Deck has 106 cards with unique ids', () => {
+  test('Deck has 150 cards with unique ids', () => {
     const deck = GG.buildDeck();
-    eq(deck.length, 106);
-    eq(new Set(deck.map((x) => x.id)).size, 106);
+    eq(deck.length, 150);
+    eq(new Set(deck.map((x) => x.id)).size, 150);
+    const count = (v) => deck.filter((x) => x.value === v).length;
+    eq([count(-2), count(-1), count(0), count(1), count(12)], [5, 10, 15, 10, 10]);
   });
 
   test('Columns of a 6-card dungeon', () => eq(GG.columnsOf(6), [[0, 3], [1, 4], [2, 5]]));
   test('Columns of a 9-card dungeon', () => eq(GG.columnsOf(9), [[0, 3, 6], [1, 4, 7], [2, 5, 8]]));
+  test('Columns of a 12-card dungeon', () => eq(GG.columnsOf(12), [[0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11]]));
+  test('12-card dungeon slays a column of three', () => {
+    eq(GG.scoreDungeon(dungeon(7, 1, 1, 1, 7, 2, 2, 2, 7, 3, 3, 3)).total, 18);
+  });
 
   test('Score is the total of the cards', () => eq(GG.scoreDungeon(dungeon(1, 2, 3, 4, 5, 6)).total, 21));
   test('Matching column scores 0', () => {
@@ -39,6 +45,7 @@
     eq(r.matched, [0]);
   });
   test('Natural 20 pair keeps its −2 each', () => eq(GG.scoreDungeon(dungeon(-2, 1, 1, -2, 1, 1)).total, -4));
+  test('Blessing pair keeps its −1 each', () => eq(GG.scoreDungeon(dungeon(-1, 1, 1, -1, 1, 1)).total, -2));
   test('9-card dungeon needs all three to match', () => {
     eq(GG.scoreDungeon(dungeon(7, 1, 1, 7, 1, 1, 3, 1, 1)).total, 17);
     eq(GG.scoreDungeon(dungeon(7, 1, 1, 7, 1, 1, 7, 1, 1)).total, 0);
@@ -145,7 +152,7 @@
     for (let k = 0; k < 100; k++) {
       const n = 2 + (k % 7);
       const players = Array.from({ length: n }, (_, i) => ({ name: `Bot ${i}`, isBot: true }));
-      const g = GG.createGame({ players, dungeonSize: k % 2 ? 9 : 6, floors: 2, riskyFinish: k % 3 === 0 });
+      const g = GG.createGame({ players, dungeonSize: [6, 9, 12][k % 3], floors: 2, riskyFinish: k % 4 === 0 });
       let steps = 0;
       while (g.phase !== 'gameOver') {
         if (++steps > 20000) throw new Error(`Game ${k} never ended`);

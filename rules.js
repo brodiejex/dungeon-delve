@@ -21,18 +21,21 @@
     11: { name: 'Beholder', icon: '👁️' },
     12: { name: 'Dragon', icon: '🐉' },
   };
-  const COLS = 3;
-  const PEEKS = { 6: 2, 9: 3 }; // cards each player flips before the floor starts
+  const PEEKS = { 6: 2, 9: 3, 12: 3 }; // cards each player flips before the floor starts
+  // 6 cards: 2 rows of 3. 9 cards: 3 rows of 3. 12 cards: 3 rows of 4.
+  const colsOf = (size) => (size === 12 ? 4 : 3);
 
   // ---------- Deck ----------
 
+  // 150 cards: ten of each monster (1–12), fifteen potions (0), ten blessings (−1), five Natural 20s (−2).
   function buildDeck() {
     const deck = [];
     for (let value = 1; value <= 12; value++) {
-      for (let i = 1; i <= 8; i++) deck.push({ id: `n${value}-${i}`, type: 'number', value });
+      for (let i = 1; i <= 10; i++) deck.push({ id: `n${value}-${i}`, type: 'number', value });
     }
-    for (let i = 1; i <= 6; i++) deck.push({ id: `potion-${i}`, type: 'potion', value: 0 });
-    for (let i = 1; i <= 4; i++) deck.push({ id: `nat20-${i}`, type: 'nat20', value: -2 });
+    for (let i = 1; i <= 15; i++) deck.push({ id: `potion-${i}`, type: 'potion', value: 0 });
+    for (let i = 1; i <= 10; i++) deck.push({ id: `bless-${i}`, type: 'bless', value: -1 });
+    for (let i = 1; i <= 5; i++) deck.push({ id: `nat20-${i}`, type: 'nat20', value: -2 });
     return deck;
   }
 
@@ -49,6 +52,7 @@
 
   function cardName(card) {
     if (card.type === 'potion') return 'Healing Potion';
+    if (card.type === 'bless') return 'Blessing';
     if (card.type === 'nat20') return 'Natural 20';
     return MONSTERS[card.value].name;
   }
@@ -59,14 +63,15 @@
 
   // ---------- Dungeon layout and scoring ----------
 
-  // Cards are stored row by row; position i is column i % 3.
+  // Cards are stored row by row; position i is column i % colsOf(size).
   function columnsOf(size) {
-    const rows = size / COLS;
-    return Array.from({ length: COLS }, (_, c) => Array.from({ length: rows }, (_, r) => r * COLS + c));
+    const cols = colsOf(size);
+    const rows = size / cols;
+    return Array.from({ length: cols }, (_, c) => Array.from({ length: rows }, (_, r) => r * cols + c));
   }
 
-  // A column of the same monster is slain and scores 0. Natural 20s are the exception: they
-  // are already negative, so a column of them keeps its −2 each.
+  // A column of the same monster is slain and scores 0. Blessings and Natural 20s are the
+  // exception: they are already negative, so a column of them keeps its points.
   function isMatch(cards) {
     return cards.every((c) => c && c.value === cards[0].value) && cards[0].value > 0;
   }
@@ -103,7 +108,7 @@
   function createGame({ players, dungeonSize = 6, floors = 9, riskyFinish = false, random = Math.random }) {
     const n = players.length;
     if (n < 2 || n > 8) throw new Error('Dungeon Delve needs 2 to 8 players.');
-    if (!PEEKS[dungeonSize]) throw new Error('Dungeons have 6 or 9 cards.');
+    if (!PEEKS[dungeonSize]) throw new Error('Dungeons have 6, 9 or 12 cards.');
     const state = {
       players: players.map((p, i) => ({ id: i, name: p.name, isBot: !!p.isBot, score: 0 })),
       options: { dungeonSize, floors, riskyFinish },
@@ -277,7 +282,7 @@
   }
 
   const GG = {
-    MONSTERS, COLS, PEEKS, buildDeck, shuffle, cardName, cardLabel,
+    MONSTERS, PEEKS, colsOf, buildDeck, shuffle, cardName, cardLabel,
     columnsOf, isMatch, scoreDungeon, showingScore, faceDown,
     createGame, act, nextFloor, publicView,
   };

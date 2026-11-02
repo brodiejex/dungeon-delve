@@ -11,7 +11,7 @@
   // Guess a dungeon's final score, counting face-down cards as average.
   function estimate(dungeon) {
     let total = 0;
-    const rows = dungeon.length / GG.COLS;
+    const rows = dungeon.length / GG.colsOf(dungeon.length);
     for (const col of GG.columnsOf(dungeon.length)) {
       const cells = col.map((i) => dungeon[i]);
       const up = cells.filter((c) => c.up).map((c) => c.card.value);
@@ -62,8 +62,9 @@
     if (view.phase === 'peek') {
       // Flip cards in different columns where possible.
       const down = GG.faceDown(dungeon);
-      const usedCols = new Set(dungeon.map((c, i) => (c.up ? i % GG.COLS : -1)));
-      const fresh = down.filter((i) => !usedCols.has(i % GG.COLS));
+      const cols = GG.colsOf(dungeon.length);
+      const usedCols = new Set(dungeon.map((c, i) => (c.up ? i % cols : -1)));
+      const fresh = down.filter((i) => !usedCols.has(i % cols));
       return { type: 'peek', index: pickRandom(fresh.length ? fresh : down) };
     }
     if (view.mustFlip) return { type: 'flip', index: chooseFlip(dungeon) };
@@ -83,10 +84,12 @@
   function hint(view, player) {
     const dungeon = view.dungeons[player];
     const spot = (i) => {
-      const rows = dungeon.length / GG.COLS;
-      const r = Math.floor(i / GG.COLS);
+      const cols = GG.colsOf(dungeon.length);
+      const rows = dungeon.length / cols;
+      const r = Math.floor(i / cols);
       const rowName = rows === 2 ? ['top', 'bottom'][r] : ['top', 'middle', 'bottom'][r];
-      return `${rowName} ${['left', 'middle', 'right'][i % GG.COLS]}`;
+      const colNames = cols === 4 ? ['far-left', 'middle-left', 'middle-right', 'far-right'] : ['left', 'middle', 'right'];
+      return `${rowName} ${colNames[i % cols]}`;
     };
     const matches = (card, index) => {
       const after = dungeon.slice();

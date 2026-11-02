@@ -161,6 +161,7 @@ input, select {
 .v-low   { --band: var(--low); }
 .v-mid   { --band: var(--mid); }
 .v-high  { --band: var(--high); background: #f6d9c9; }
+.t-bless { --band: #6b4fbf; background: linear-gradient(160deg, #f4efff, #d6c8f7); }
 .t-nat20 { --band: #b8860b; background: linear-gradient(160deg, #fffbe8, #f6dc84); }
 
 .card.back {

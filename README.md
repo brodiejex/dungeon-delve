@@ -16,7 +16,7 @@ Double-click `index.html` to open it in your web browser. Nothing to install.
   Friends choose *Online room* on their own device and enter the code. The host
   can add computer adventurers too.
 - **Teaching mode**: suggests a move each turn and explains the scoring.
-- **Options**: 6- or 9-card dungeons, 1–9 floors, and an optional *Risky finish* rule.
+- **Options**: 6-, 9- or 12-card dungeons (12 is 3 rows of 4), 1–9 floors, and an optional *Risky finish* rule.
 
 ## The rules in short
 
@@ -25,8 +25,10 @@ cards). On your turn, take the top discard and swap it into your dungeon,
 **or** draw from the deck and either swap it in or discard it and open one of
 your doors. When someone has opened every door, everyone else gets one last
 turn. Monsters score their danger, from 🐀 Giant Rat (1) to 🐉 Dragon (12).
-A 🧪 Healing Potion scores 0 and a 🎲 Natural 20 scores −2. A column of the
-same monster is slain and scores 0. Lowest total after all the floors wins.
+A 🧪 Healing Potion scores 0, a ✨ Blessing scores −1 and a 🎲 Natural 20 scores −2.
+A column of the same monster is slain and scores 0 (Blessings and Natural 20s keep
+their minus points). The deck has 150 cards: ten of each monster, fifteen
+potions, ten Blessings and five Natural 20s. Lowest total after all the floors wins.
 
 ## How online rooms work
 
@@ -60,5 +62,5 @@ up, but:
 
 Put images in an `art/` folder and list them in `CARD_ART` at the top of
 `game.js`, for example `dragon: 'art/dragon.png'`. Keys are `'1'` to `'12'`,
-`potion`, `nat20` and `back` (the door). Cards without an image keep their
+`potion`, `bless`, `nat20` and `back` (the door). Cards without an image keep their
 emoji design.
