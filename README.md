@@ -1,4 +1,4 @@
-# 🐉 Dungeon Delve
+# 🛡️ Safe Passage
 
 A D&D take on the card game Golf. Explore a dungeon of hidden rooms, swap in
 weak monsters, line up a column of the same monster to slay it, and finish

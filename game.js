@@ -1,4 +1,4 @@
-// Dungeon Delve — screens for playing on one device or in an online room.
+// Safe Passage — screens for playing on one device or in an online room.
 // The rules live in rules.js, the computer players in bots.js and the
 // networking in online.js; this file only draws the game and reacts to clicks.
 //
@@ -115,7 +115,7 @@
     const tab = ui.tab || (joinCode ? 'online' : 'local');
     app.innerHTML = `
       <div class="setup">
-        <h1 class="logo">🐉 Dungeon Delve</h1>
+        <h1 class="logo">🛡️ Safe Passage</h1>
         <p class="tagline">Explore a dungeon of hidden rooms and face the weakest monsters. Line up a column of the same monster to slay it!</p>
         <div class="tabs">
           <button class="tab ${tab === 'local' ? 'on' : ''}" data-do="tab" data-tab="local">📱 This device</button>
@@ -326,11 +326,11 @@
     const link = `${location.origin}${location.pathname}?room=${lobby.code}`;
     app.innerHTML = `
       <div class="setup">
-        <h1 class="logo small">🐉 Dungeon Delve</h1>
+        <h1 class="logo small">🛡️ Safe Passage</h1>
         <div class="room-code-label">Room code</div>
         <div class="room-code">${esc(lobby.code)}</div>
         <p class="small">${host
-          ? 'Friends open Dungeon Delve, choose <b>🌐 Online room</b>, and enter this code.'
+          ? "Friends open Safe Passage, choose <b>🌐 Online room</b>, and enter this code."
           : 'You\'re in! Waiting for the host to open the dungeon…'}</p>
         ${host && isHttp() ? `<button class="secondary" data-do="copyLink" data-link="${esc(link)}">📋 Copy invite link</button>` : ''}
         <div class="seats">
@@ -463,7 +463,7 @@
       else if (view.drawn) status = view.drawn.from === 'discard' ? `${someoneElse}tap a card in your dungeon to swap it.` : `${someoneElse}tap a dungeon card to swap, or discard it.`;
       else status = `${someoneElse}your turn! Draw from the deck or take the discard.`;
     } else {
-      status = view.phase === 'gameOver' ? '🏆 The delve is over!' : `🗝️ Floor ${view.floor} cleared!`;
+      status = view.phase === 'gameOver' ? '🏆 The game is over!' : `🗝️ Floor ${view.floor} cleared!`;
     }
     status = status.charAt(0).toUpperCase() + status.slice(1);
     if (!control && !over && mode !== 'local') status = '🤖 A computer is playing for you while you were away.';
@@ -502,7 +502,7 @@
     app.innerHTML = `
       <div class="table">
         <header class="topbar">
-          <div><b>🐉 Dungeon Delve</b> · Floor ${view.floor} of ${view.options.floors}${mode !== 'local' ? ` · Room <b>${esc(view.room || lobby.code)}</b>` : ''}</div>
+          <div><b>🛡️ Safe Passage</b> · Floor ${view.floor} of ${view.options.floors}${mode !== 'local' ? ` · Room <b>${esc(view.room || lobby.code)}</b>` : ''}</div>
           <div class="top-actions">
             <button class="link" data-do="rules">Rules</button>
             <button class="link" data-do="teach">${teaching ? 'Teaching: on' : 'Teaching: off'}</button>
@@ -604,7 +604,7 @@
     clearTimeout(botTimer); // pause computer players while reading
     ui.rulesOpen = true;
     showOverlay(`
-      <h2>How to play Dungeon Delve</h2>
+      <h2>How to play Safe Passage</h2>
       <div class="rules">
         <p><b>Goal:</b> face the <b>least danger</b>. Lowest score after all the floors (rounds) wins.</p>
         <p><b>Your dungeon:</b> each floor you get 6 face-down cards in 2 rows of 3 (or 9 in 3 rows of 3, or 12 in 3 rows of 4).

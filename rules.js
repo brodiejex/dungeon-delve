@@ -1,4 +1,4 @@
-// Dungeon Delve — game rules (a D&D take on the card game Golf).
+// Safe Passage — game rules (a D&D take on the card game Golf).
 // This file knows nothing about screens or buttons. It only holds the game
 // state and the rules for changing it, so the same code runs for local play
 // and on the host's device during online play.
@@ -107,7 +107,7 @@
 
   function createGame({ players, dungeonSize = 6, floors = 9, riskyFinish = false, random = Math.random }) {
     const n = players.length;
-    if (n < 2 || n > 8) throw new Error('Dungeon Delve needs 2 to 8 players.');
+    if (n < 2 || n > 8) throw new Error("Safe Passage needs 2 to 8 players.");
     if (!PEEKS[dungeonSize]) throw new Error('Dungeons have 6, 9 or 12 cards.');
     const state = {
       players: players.map((p, i) => ({ id: i, name: p.name, isBot: !!p.isBot, score: 0 })),
