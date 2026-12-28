@@ -9,6 +9,19 @@
   const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O, they look like 1 and 0
   const JOIN_TIMEOUT = 15000;
 
+  // Relay servers (TURN) carry the game when two devices can't connect directly.
+  const RELAY_SERVERS = [
+    { urls: 'turn:global.relay.metered.ca:80', username: '76ccc332b2e79fad6c657245', credential: '0W7cA5Z2R5yLszvM' },
+    { urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: '76ccc332b2e79fad6c657245', credential: '0W7cA5Z2R5yLszvM' },
+    { urls: 'turn:global.relay.metered.ca:443', username: '76ccc332b2e79fad6c657245', credential: '0W7cA5Z2R5yLszvM' },
+    { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: '76ccc332b2e79fad6c657245', credential: '0W7cA5Z2R5yLszvM' },
+  ];
+
+  function peerOptions() {
+    if (!RELAY_SERVERS.length) return {};
+    return { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, ...RELAY_SERVERS] } };
+  }
+
   const available = () => typeof root.Peer === 'function';
 
   function makeCode() {
@@ -33,7 +46,7 @@
     if (!available()) return Promise.reject(new Error('Online play could not load. Check your internet connection and reload.'));
     return new Promise((resolve, reject) => {
       const code = makeCode();
-      const peer = new root.Peer(PREFIX + code);
+      const peer = new root.Peer(PREFIX + code, peerOptions());
       const conns = new Set();
       let opened = false;
 
@@ -76,7 +89,7 @@
   function join(code, handlers) {
     if (!available()) return Promise.reject(new Error('Online play could not load. Check your internet connection and reload.'));
     return new Promise((resolve, reject) => {
-      const peer = new root.Peer();
+      const peer = new root.Peer(peerOptions());
       let connected = false;
       const fail = (text) => {
         if (connected) return;
